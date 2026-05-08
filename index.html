@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Suzanne's Bedroom — Floor Plan</title>
+  <meta name="description" content="Interactive floor plan for the new bedroom — tap through bed positions and visualize the layout." />
+  <meta property="og:title" content="Suzanne's Bedroom Floor Plan" />
+  <meta property="og:description" content="Tap through bed positions to plan the room." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body { background: #fafaf9; -webkit-font-smoothing: antialiased; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function SuzanneBedroomPlan() {
+      const [posIdx, setPosIdx] = useState(0);
+      const [showFurniture, setShowFurniture] = useState(true);
+      const [showDesk, setShowDesk] = useState(true);
+      const [doorHinge, setDoorHinge] = useState('left');
+
+      const SCALE = 4;
+      const M = 70;
+
+      const W1 = 129, W2 = 136, W3 = 131, W4 = 135;
+      const roomW = (W1 + W3) / 2;
+      const roomH = (W2 + W4) / 2;
+
+      const svgW = roomW * SCALE + M * 2;
+      const svgH = roomH * SCALE + M * 2;
+
+      const x0 = M, x1 = M + roomW * SCALE;
+      const y0 = M, y1 = M + roomH * SCALE;
+
+      const doorPadRight_in = 14;
+      const doorFrame = 41 * SCALE;
+      const doorPanel = 32 * SCALE;
+      const doorR = x1 - doorPadRight_in * SCALE;
+      const doorL = doorR - doorFrame;
+      const hingeX = doorHinge === 'right' ? doorR : doorL;
+      const hingeY = y1;
+      const openX = hingeX;
+      const openY = hingeY - doorPanel;
+      const arcStartX = doorHinge === 'right' ? hingeX - doorPanel : hingeX + doorPanel;
+      const arcSweep = doorHinge === 'right' ? 1 : 0;
+
+      const winPadLeft = 58 * SCALE;
+      const winFrame = 42.5 * SCALE;
+      const winL = x0 + winPadLeft;
+
+      const radNW_in = 33;
+      const radND_in = 8;
+      const radNX = x1 - radNW_in * SCALE;
+      const radNLeftEdge_in = roomW - radNW_in;
+
+      const dresserDepth_in = 20;
+      const dresserZoneLen_in = 73;
+      const dresserY = y0;
+      const dresserBottom = dresserY + dresserZoneLen_in * SCALE;
+
+      const closetDoorOpen_in = 32;
+      const closetDoorY = dresserBottom;
+      const closetDepth_in = 22;
+      const closetCavityLen_in = 62;
+      const closetCavityY = closetDoorY - (closetCavityLen_in - closetDoorOpen_in) * SCALE / 2;
+
+      const deskW_in = 47;
+      const deskD_in = 24;
+      const deskRight_in = radNLeftEdge_in;
+      const deskLeft_in = deskRight_in - deskW_in;
+      const deskX = x0 + deskLeft_in * SCALE;
+      const deskY = y0;
+
+      const positions = [
+        {
+          id: 'w4-center',
+          label: 'Wall 4 · center',
+          blurb: 'Headboard west, centered.',
+          x_in: 0, y_in: (roomH - 54) / 2, w_in: 75, h_in: 54, hb: 'w',
+          good: 'Symmetric. Room for nightstands on both sides if pieces ≤30″.',
+          bad: 'Both sides float — no wall to lean things on.'
+        },
+        {
+          id: 'w4-north',
+          label: 'Wall 4 · north (below desk)',
+          blurb: 'Headboard west, tucked toward window wall.',
+          x_in: 0, y_in: 26, w_in: 75, h_in: 54, hb: 'w',
+          good: 'Frees up south half of room for circulation.',
+          bad: 'Only 2″ gap between bed top and desk back edge.'
+        },
+        {
+          id: 'w4-south',
+          label: 'Wall 4 · south',
+          blurb: 'Headboard west, near door but clears swing.',
+          x_in: 0, y_in: 49, w_in: 75, h_in: 54, hb: 'w',
+          good: 'Frees up north half for desk + dresser flow.',
+          bad: 'Bed bottom sits ~½″ from door swing arc — visually tight.'
+        },
+        {
+          id: 'w3-left',
+          label: 'Wall 3 · left of window',
+          blurb: 'Headboard north, bed runs south.',
+          x_in: 0, y_in: 0, w_in: 54, h_in: 75, hb: 'n',
+          good: 'Anchors NW corner cleanly. Frees Wall 4 for shelving/credenza.',
+          bad: 'Headboard sits against the cold wall (window side).'
+        },
+        {
+          id: 'w1-left',
+          label: 'Wall 1 · left of door',
+          blurb: 'Headboard south, bed runs north. In the 75″ segment west of door.',
+          x_in: 10, y_in: 60.5, w_in: 54, h_in: 75, hb: 's',
+          good: 'Frees Wall 4 entirely. Plenty of room for furniture along the bed wall.',
+          bad: 'Bed faces the closet door across the room. Foot of bed in middle of room.'
+        }
+      ];
+
+      const pos = positions[posIdx];
+      const bedX = x0 + pos.x_in * SCALE;
+      const bedY = y0 + pos.y_in * SCALE;
+      const bedW = pos.w_in * SCALE;
+      const bedH = pos.h_in * SCALE;
+
+      const hbThick = 5;
+      let hbX = bedX, hbY = bedY, hbW = hbThick, hbH = bedH;
+      if (pos.hb === 'w') { hbX = bedX; hbY = bedY; hbW = hbThick; hbH = bedH; }
+      else if (pos.hb === 'n') { hbX = bedX; hbY = bedY; hbW = bedW; hbH = hbThick; }
+      else if (pos.hb === 's') { hbX = bedX; hbY = bedY + bedH - hbThick; hbW = bedW; hbH = hbThick; }
+      else if (pos.hb === 'e') { hbX = bedX + bedW - hbThick; hbY = bedY; hbW = hbThick; hbH = bedH; }
+
+      return (
+        <div className="min-h-screen bg-stone-50 p-3" style={{ fontFamily: "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" }}>
+          <div className="max-w-3xl mx-auto">
+            <div className="mb-3">
+              <div className="text-[10px] uppercase tracking-[0.2em] text-stone-500">Floor plan</div>
+              <h1 className="text-2xl font-bold text-stone-900 tracking-tight" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>Suzanne's Bedroom</h1>
+              <div className="text-xs text-stone-600 mt-1">~130″ × 135½″ · door east · single rad NE</div>
+            </div>
+
+            <div className="bg-white border border-stone-200 rounded-md p-3 mb-3">
+              <div className="text-[10px] uppercase tracking-wider text-stone-500 mb-2 font-bold">Double bed — every valid position</div>
+              <div className="space-y-1.5">
+                {positions.map((p, i) => (
+                  <button
+                    key={p.id}
+                    onClick={() => setPosIdx(i)}
+                    className={`w-full text-left px-3 py-2 text-xs rounded border transition-colors ${
+                      posIdx === i
+                        ? 'bg-stone-900 text-white border-stone-900'
+                        : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
+                    }`}
+                  >
+                    <div className="flex justify-between items-center">
+                      <span className="font-bold">{i + 1}. {p.label}</span>
+                      <span className="text-[10px] opacity-70">{p.w_in}″ × {p.h_in}″</span>
+                    </div>
+                    <div className={`text-[11px] mt-0.5 ${posIdx === i ? 'text-stone-300' : 'text-stone-500'}`}>{p.blurb}</div>
+                  </button>
+                ))}
+              </div>
+              <div className="mt-3 pt-3 border-t border-stone-200 text-xs space-y-1">
+                <div className="text-emerald-700"><span className="font-bold">Pro:</span> {pos.good}</div>
+                <div className="text-amber-700"><span className="font-bold">Con:</span> {pos.bad}</div>
+              </div>
+            </div>
+
+            <div className="bg-white border border-stone-200 rounded-md p-3 mb-3 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] uppercase tracking-wider text-stone-500 mr-1">Door hinge</span>
+                {['left', 'right'].map(s => (
+                  <button
+                    key={s}
+                    onClick={() => setDoorHinge(s)}
+                    className={`px-2.5 py-1 text-xs rounded border ${
+                      doorHinge === s
+                        ? 'bg-stone-900 text-white border-stone-900'
+                        : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
+                    }`}
+                  >
+                    {s === 'left' ? 'west jamb' : 'east jamb'}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => setShowFurniture(!showFurniture)}
+                  className={`px-2.5 py-1 text-xs rounded border ${
+                    showFurniture ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-300'
+                  }`}
+                >
+                  {showFurniture ? '✓ Furniture' : '○ Furniture'}
+                </button>
+                <button
+                  onClick={() => setShowDesk(!showDesk)}
+                  className={`px-2.5 py-1 text-xs rounded border ${
+                    showDesk ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-300'
+                  }`}
+                >
+                  {showDesk ? '✓ Desk' : '○ Desk'}
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white border border-stone-200 rounded-md p-2 overflow-auto">
+              <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto" style={{ maxWidth: '100%' }}>
+                <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill="#fafaf9" />
+
+                <rect x={x1} y={closetCavityY} width={closetDepth_in * SCALE} height={closetCavityLen_in * SCALE} fill="#f5f5f4" stroke="#a8a29e" strokeWidth="1" strokeDasharray="3,3" />
+                <text x={x1 + closetDepth_in * SCALE / 2} y={closetCavityY + closetCavityLen_in * SCALE / 2 - 4} fontSize="9" fill="#57534e" textAnchor="middle">CLOSET</text>
+                <text x={x1 + closetDepth_in * SCALE / 2} y={closetCavityY + closetCavityLen_in * SCALE / 2 + 8} fontSize="8" fill="#a8a29e" textAnchor="middle">62″ × 22″</text>
+
+                <line x1={x0} y1={y1} x2={doorL} y2={y1} stroke="#1c1917" strokeWidth="3" />
+                <line x1={doorR} y1={y1} x2={x1} y2={y1} stroke="#1c1917" strokeWidth="3" />
+                <line x1={x1} y1={y0} x2={x1} y2={closetDoorY} stroke="#1c1917" strokeWidth="3" />
+                <line x1={x1} y1={closetDoorY + closetDoorOpen_in * SCALE} x2={x1} y2={y1} stroke="#1c1917" strokeWidth="3" />
+                <line x1={x0} y1={y0} x2={x1} y2={y0} stroke="#1c1917" strokeWidth="3" />
+                <line x1={x0} y1={y0} x2={x0} y2={y1} stroke="#1c1917" strokeWidth="3" />
+
+                <rect x={winL} y={y0 - 1.5} width={winFrame} height={3} fill="#bae6fd" stroke="#0369a1" strokeWidth="1" />
+                <text x={winL + winFrame / 2} y={y0 - 6} fontSize="8" fill="#0369a1" textAnchor="middle">WINDOW 42½″</text>
+
+                <line x1={hingeX} y1={hingeY} x2={openX} y2={openY} stroke="#44403c" strokeWidth="2.5" strokeLinecap="round" />
+                <path d={`M ${arcStartX} ${hingeY} A ${doorPanel} ${doorPanel} 0 0 ${arcSweep} ${openX} ${openY}`} fill="none" stroke="#a8a29e" strokeWidth="1" strokeDasharray="2,3" />
+                <line x1={doorL} y1={y1} x2={doorR} y2={y1} stroke="#e7e5e4" strokeWidth="2" />
+
+                {showFurniture && (
+                  <>
+                    <rect x={bedX} y={bedY} width={bedW} height={bedH} fill="#fef3c7" stroke="#a16207" strokeWidth="1.5" rx="3" />
+                    <rect x={hbX} y={hbY} width={hbW} height={hbH} fill="#a16207" opacity="0.6" />
+                    {pos.hb === 'w' && (
+                      <>
+                        <rect x={bedX + 8} y={bedY + 6} width={28} height={(bedH - 12) / 2 - 2} fill="#fff" stroke="#d97706" strokeWidth="0.5" rx="2" />
+                        <rect x={bedX + 8} y={bedY + bedH / 2 + 2} width={28} height={(bedH - 12) / 2 - 2} fill="#fff" stroke="#d97706" strokeWidth="0.5" rx="2" />
+                      </>
+                    )}
+                    {pos.hb === 'n' && (
+                      <>
+                        <rect x={bedX + 6} y={bedY + 8} width={(bedW - 12) / 2 - 2} height={28} fill="#fff" stroke="#d97706" strokeWidth="0.5" rx="2" />
+                        <rect x={bedX + bedW / 2 + 2} y={bedY + 8} width={(bedW - 12) / 2 - 2} height={28} fill="#fff" stroke="#d97706" strokeWidth="0.5" rx="2" />
+                      </>
+                    )}
+                    {pos.hb === 's' && (
+                      <>
+                        <rect x={bedX + 6} y={bedY + bedH - 36} width={(bedW - 12) / 2 - 2} height={28} fill="#fff" stroke="#d97706" strokeWidth="0.5" rx="2" />
+                        <rect x={bedX + bedW / 2 + 2} y={bedY + bedH - 36} width={(bedW - 12) / 2 - 2} height={28} fill="#fff" stroke="#d97706" strokeWidth="0.5" rx="2" />
+                      </>
+                    )}
+                    <text x={bedX + bedW / 2} y={bedY + bedH / 2 - 2} fontSize="11" fill="#713f12" textAnchor="middle" fontWeight="600">DOUBLE</text>
+                    <text x={bedX + bedW / 2} y={bedY + bedH / 2 + 12} fontSize="9" fill="#a16207" textAnchor="middle">54″ × 75″</text>
+
+                    <rect x={x1 - dresserDepth_in * SCALE} y={dresserY} width={dresserDepth_in * SCALE} height={dresserZoneLen_in * SCALE} fill="#dbeafe" stroke="#1d4ed8" strokeWidth="1.5" />
+                    <text x={x1 - dresserDepth_in * SCALE / 2} y={dresserY + dresserZoneLen_in * SCALE / 2} fontSize="9" fill="#1e3a8a" textAnchor="middle" fontWeight="600" transform={`rotate(-90, ${x1 - dresserDepth_in * SCALE / 2}, ${dresserY + dresserZoneLen_in * SCALE / 2})`}>DRESSER ZONE 73″</text>
+
+                    {showDesk && (
+                      <>
+                        <rect x={deskX} y={deskY} width={deskW_in * SCALE} height={deskD_in * SCALE} fill="#dcfce7" stroke="#15803d" strokeWidth="1.5" />
+                        <text x={deskX + deskW_in * SCALE / 2} y={deskY + deskD_in * SCALE / 2 - 3} fontSize="10" fill="#14532d" textAnchor="middle" fontWeight="600">DESK</text>
+                        <text x={deskX + deskW_in * SCALE / 2} y={deskY + deskD_in * SCALE / 2 + 9} fontSize="8" fill="#166534" textAnchor="middle">47″ × 24″</text>
+                        <circle cx={deskX + deskW_in * SCALE / 2} cy={deskY + deskD_in * SCALE + 18} r="10" fill="#fef9c3" stroke="#65a30d" strokeWidth="1" strokeDasharray="2,2" />
+                        <text x={deskX + deskW_in * SCALE / 2} y={deskY + deskD_in * SCALE + 21} fontSize="7" fill="#3f6212" textAnchor="middle">chair</text>
+                      </>
+                    )}
+                  </>
+                )}
+
+                <rect x={radNX} y={y0} width={radNW_in * SCALE} height={radND_in * SCALE} fill="#fed7aa" stroke="#c2410c" strokeWidth="1" />
+                <text x={radNX + radNW_in * SCALE / 2} y={y0 + radND_in * SCALE - 2} fontSize="7" fill="#7c2d12" textAnchor="middle" fontWeight="600">RAD 33″</text>
+
+                <text x={(x0 + x1) / 2} y={y1 + 22} fontSize="11" fill="#1c1917" textAnchor="middle" fontWeight="700" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>WALL 1 — Door</text>
+                <text x={(x0 + x1) / 2} y={y1 + 36} fontSize="9" fill="#57534e" textAnchor="middle">129″  ·  74 + 41 door + 14</text>
+
+                <g transform={`translate(${x1 + 50}, ${(y0 + y1) / 2}) rotate(90)`}>
+                  <text x="0" y="-3" fontSize="11" fill="#1c1917" textAnchor="middle" fontWeight="700" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>WALL 2 — Dresser/Closet</text>
+                  <text x="0" y="11" fontSize="9" fill="#57534e" textAnchor="middle">136″  ·  73 + 32 closet + ~31</text>
+                </g>
+
+                <text x={(x0 + x1) / 2} y={y0 - 30} fontSize="11" fill="#1c1917" textAnchor="middle" fontWeight="700" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>WALL 3 — Window/Rad</text>
+                <text x={(x0 + x1) / 2} y={y0 - 18} fontSize="9" fill="#57534e" textAnchor="middle">131″  ·  58 + 42½ window + 33 rad</text>
+
+                <g transform={`translate(${x0 - 50}, ${(y0 + y1) / 2}) rotate(-90)`}>
+                  <text x="0" y="-3" fontSize="11" fill="#1c1917" textAnchor="middle" fontWeight="700" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>WALL 4 — Bed</text>
+                  <text x="0" y="11" fontSize="9" fill="#57534e" textAnchor="middle">135″  ·  clear</text>
+                </g>
+
+                <g transform={`translate(${x0 + 12}, ${y0 + 12})`}>
+                  <circle cx="0" cy="0" r="14" fill="white" stroke="#a8a29e" strokeWidth="0.5" />
+                  <text x="0" y="-3" fontSize="7" fill="#57534e" textAnchor="middle">N</text>
+                  <text x="0" y="9" fontSize="6" fill="#a8a29e" textAnchor="middle">window</text>
+                </g>
+              </svg>
+            </div>
+
+            <div className="bg-amber-50 border border-amber-200 rounded-md p-3 mt-3">
+              <div className="text-[10px] uppercase tracking-wider text-amber-700 mb-2 font-bold">⚠ NE corner conflict — read before dresser shopping</div>
+              <div className="text-xs text-amber-900">
+                The radiator protrudes 8″ from Wall #3 into the corner. The dresser zone runs 73″ along Wall #2 starting at the corner. In the 20″ × 8″ NE corner pocket, they physically conflict. Two options for the actual dresser:
+                <div className="mt-1.5"><strong>(a)</strong> Buy a dresser ≤65″ long, position it 8″ south of the corner. Loses 8″ of zone but uses the full 20″ depth.</div>
+                <div className="mt-0.5"><strong>(b)</strong> Buy the full 73″ dresser flush against corner, with depth ≤12″ for the first 8″ of length (notched corner). Custom-built territory.</div>
+                <div className="mt-1.5">Effective dresser zone for shopping = <strong>65″ × 20″</strong>.</div>
+              </div>
+            </div>
+
+            <div className="bg-stone-50 border border-stone-200 rounded-md p-3 mt-3">
+              <div className="text-[10px] uppercase tracking-wider text-stone-500 mb-2 font-bold">Still placeholder</div>
+              <ol className="text-xs text-stone-700 space-y-1 list-decimal list-inside">
+                <li>Wall #2 closet door opening width (assumed 32″)</li>
+                <li>Wall #2 closet door swing direction (not drawn)</li>
+                <li>Exact dresser/closet positions on Wall #2 (assumed dresser flush at north corner)</li>
+                <li>Radiator depth (assumed 8″)</li>
+                <li>Window sill height + ceiling height (don't affect 2D layout)</li>
+              </ol>
+            </div>
+
+            <div className="text-center text-[10px] text-stone-400 mt-6 mb-2">
+              Updated May 2026 · v5
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<SuzanneBedroomPlan />);
+  </script>
+</body>
+</html>
